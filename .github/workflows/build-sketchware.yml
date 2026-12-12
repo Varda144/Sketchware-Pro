@@ -1,0 +1,119 @@
+name: Build Sketchware Pro
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - native-mcp
+      - main
+  pull_request:
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.daemon=false"
+
+jobs:
+  build:
+    name: Build and test the app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Write local.properties
+        run: |
+          printf 'sdk.dir=%s\n' "$ANDROID_SDK_ROOT" > local.properties
+
+      # app/build.gradle applies the google-services plugin. It reads the
+      # GOOGLE_SERVICES_JSON environment variable and, when set, writes
+      # app/google-services.json from it (createMockGoogleServices). That is
+      # the same mechanism .github/workflows/android.yml uses with the
+      # repository secret. If no secret is configured, the Gradle task only
+      # generates a mock under src/debug, which release builds do not read, so
+      # we write a placeholder at the module root to keep the plugin happy.
+      - name: Prepare google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf 'GOOGLE_SERVICES_JSON<<EOF\n%s\nEOF\n' "$GOOGLE_SERVICES_JSON" >> "$GITHUB_ENV"
+          else
+            echo "No GOOGLE_SERVICES_JSON secret; writing a placeholder google-services.json."
+            node -e '
+              const fs = require("fs");
+              const json = {
+                project_info: {
+                  project_number: "123456789000",
+                  project_id: "sketchware-pro-ci",
+                  storage_bucket: "sketchware-pro-ci.appspot.com"
+                },
+                client: [{
+                  client_info: {
+                    mobilesdk_app_id: "1:123456789000:android:ciplaceholder",
+                    android_client_info: { package_name: "pro.sketchware" }
+                  },
+                  oauth_client: [],
+                  api_key: [{ current_key: "AIzaSyCI-PLACEHOLDER-KEY-NOT-A-SECRET" }],
+                  services: { appinvite_service: { other_platform_oauth_client: [] } }
+                }],
+                configuration_version: "1"
+              };
+              fs.writeFileSync("app/google-services.json", JSON.stringify(json, null, 2) + "\n");
+            '
+          fi
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Validate Gradle configuration
+        run: ./gradlew :app:tasks --quiet
+
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Assemble release APK
+        env:
+          SKETCHUB_API_KEY: ${{ secrets.SKETCHUB_API_KEY }}
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      # A unit-test environment problem must not block the APK artifacts.
+      - name: Run JVM unit tests
+        continue-on-error: true
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Upload APK artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketchware-pro-apks
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
+
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest/**
+          if-no-files-found: warn
+
+      - name: Upload build diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics
+          path: |
+            app/build/reports/**
+            **/build/outputs/logs/**
+          if-no-files-found: warn

@@ -2293,5 +2293,48 @@ Please try again later"</string>
     <string name="attr_already_exist">This attribute already exists</string>
     <string name="link_sw_assist">https://play.google.com/store/apps/details?id=com.w3wide.swassist</string>
 
+    <!-- MCP server settings -->
+    <string name="mcp_settings_title">MCP Server</string>
+    <string name="mcp_enable_server">Enable MCP server</string>
+    <string name="mcp_enable_server_hint">Runs a local MCP endpoint that AI agents can use to inspect and edit your projects.</string>
+    <string name="mcp_port_hint">Port</string>
+    <string name="mcp_bind_lan">Allow LAN access (requires token)</string>
+    <string name="mcp_bind_lan_hint">Binds to all network interfaces so other devices can connect. A token of at least 16 characters is required.</string>
+    <string name="mcp_token_hint">Access token</string>
+    <string name="mcp_token_generate">Generate</string>
+    <string name="mcp_allow_write">Allow writes</string>
+    <string name="mcp_allow_write_hint">Lets clients modify projects, screens, resources and block logic.</string>
+    <string name="mcp_allow_build">Allow builds</string>
+    <string name="mcp_allow_build_hint">Lets clients generate source code and compile APKs.</string>
+    <string name="mcp_rate_limit_hint">Requests per minute</string>
+    <string name="mcp_apply">Apply &amp; restart</string>
+    <string name="mcp_stop">Stop</string>
+    <string name="mcp_endpoint_title">Client configuration</string>
+    <string name="mcp_endpoint_note">Paste this into your MCP client configuration. The server accepts the token as an Authorization: Bearer header (or X-MCP-Token).</string>
+    <string name="mcp_logs_title">Log</string>
+    <string name="mcp_log_clear">Clear</string>
+    <string name="mcp_log_copy">Copy</string>
+    <string name="mcp_log_empty">No MCP activity yet.</string>
+    <string name="mcp_log_copied">MCP log copied to clipboard</string>
+    <string name="mcp_status_running">Running</string>
+    <string name="mcp_status_stopped">Stopped</string>
+    <string name="mcp_status_address">Address: %1$s:%2$d</string>
+    <string name="mcp_status_address_stopped">Address: not listening</string>
+    <string name="mcp_status_error">Last error: %1$s</string>
+    <string name="mcp_status_clients">Connected clients: %1$d</string>
+    <string name="mcp_error_invalid_port">Port must be a number between 1 and 65535</string>
+    <string name="mcp_error_invalid_rate_limit">Rate limit must be a positive number</string>
+    <string name="mcp_error_token_required">LAN access needs a token of at least 16 characters</string>
+    <string name="mcp_saved_restarted">MCP settings saved; server restarted</string>
+    <string name="mcp_stopped_toast">MCP server stopped</string>
+    <string name="mcp_device_ip_placeholder">&lt;device-ip&gt;</string>
+    <string name="mcp_channel_name">MCP Server</string>
+    <string name="mcp_notification_title">Sketchware MCP Server</string>
+    <string name="mcp_notification_starting">Starting…</string>
+    <string name="mcp_notification_listening">Listening on port %1$d</string>
+    <string name="mcp_notification_stopped">Stopped</string>
+    <string name="mcp_notification_error">Failed to start: %1$s</string>
+    <string name="mcp_notification_stop_action">Stop</string>
+    <string name="mcp_notification_channel_description">Keeps the embedded MCP server running in the background</string>
 
 </resources>

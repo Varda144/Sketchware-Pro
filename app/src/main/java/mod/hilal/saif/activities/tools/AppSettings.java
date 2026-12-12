@@ -110,6 +110,7 @@ public class AppSettings extends BaseAppCompatActivity {
         preferences.add(aiCategory);
 
         aiCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_star, "AI Provider & MCP", "All AI features: configure Gemini/OpenAI providers, secure API key, AI-assisted block generation and the MCP integration", openSettingsActivity(SettingsActivity.AI_SETTINGS_FRAGMENT)), true);
+        aiCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_settings, "MCP Server", "Run the built-in Model Context Protocol server so OpenCode, Claude Code, Codex or Hermes can drive Sketchware Pro", openSettingsActivity(SettingsActivity.MCP_SETTINGS_FRAGMENT)), true);
         aiCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_star, "AI Chat", "Open the built-in AI assistant chat (uses the configured provider)", v -> AiChatActivity.open(v.getContext(), null, null)), true);
         aiCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_chat, "AI Chat", "Chat with the AI assistant from the main screen", v -> AiChatActivity.open(this, null, null)), true);
 
