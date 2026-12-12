@@ -124,7 +124,7 @@ mandatory), then point an MCP client at `http://<device>:8765/mcp`. See
 ## Tool catalogue
 
 The catalogue is generated at runtime by `McpServerTools.create()`, which merges the
-`tools()` lists of the tool groups. Tools in this build:
+`tools()` lists of the tool groups. 40 tools in this build:
 
 ### Server
 
@@ -145,33 +145,72 @@ The catalogue is generated at runtime by `McpServerTools.create()`, which merges
 
 ### Projects
 
-Not yet implemented in this build (`ProjectTools` is referenced by `McpServerTools` but
-is not present in this checkout).
+| Tool | Description |
+|---|---|
+| `project_list` | List every project with ID, package, names, version, creation date (read-only) |
+| `project_get` | Read one project's metadata and registered screens (read-only) |
+| `project_create` | Create a project: metadata, directory tree, default settings; fails on a duplicate package *(mutating)* |
+| `project_update` | Update name / app name / version; package and project ID are immutable *(mutating)* |
+| `project_file_list` | List screens and custom views with Java/XML/activity names, orientation, options (read-only) |
+| `project_file_create` | Register a screen or custom view and persist the file list; activity types use the app's `_fragment`, `_bottomdialog_fragment`, `_dialog_fragment` suffixes *(mutating)* |
+| `project_file_delete` | Delete a screen or custom view by file, XML or Java name; main activity and last activity are protected *(mutating)* |
+| `project_file_read` | Read a text file inside `.sketchware/mysc/<sc_id>` by relative path (1 MB cap, read-only) |
 
 ### Views
 
-Not yet implemented in this build (`ViewTools`).
+| Tool | Description |
+|---|---|
+| `view_list` | List every view of a screen layout in document order, with root id |
+| `view_get` | Get one view by id |
+| `view_add` | Add a view; parent defaults to the root, index to the end *(mutating)* |
+| `view_update` | Change only the supplied design properties of a view *(mutating)* |
+| `view_delete` | Delete a view and its descendants; the root view is protected *(mutating)* |
 
 ### Events and blocks
 
-Not yet implemented in this build (`LogicTools`).
+| Tool | Description |
+|---|---|
+| `event_list` | List the event handlers of a Java file |
+| `event_add` | Add an event; key is `<target_id>_<event_name>` *(mutating)* |
+| `event_delete` | Delete an event and its block logic, by key or target + name *(mutating)* |
+| `block_list` | List an event's blocks as BlockBean objects (spec, type, opCode, parameters, next/sub stacks, color) |
+| `block_set` | Replace an event's whole block chain *(mutating)* |
+| `component_list` | List the components (Intent, Timer, Firebase, …) of a Java file |
+| `component_add` | Add a component by type id (1–31); `param1..param3` depend on the type *(mutating)* |
+| `component_delete` | Delete a component by id *(mutating)* |
 
 ### Libraries
 
-Not yet implemented in this build (`LibraryTools`).
+| Tool | Description |
+|---|---|
+| `library_list` | Library slots (AppCompat, Firebase, AdMob, Maps) with enabled state, IDs, data, Material3 config |
+| `library_set` | Enable/disable a slot and set its app ID, data or other fields; `material` toggles the Material3 config in the AppCompat bean *(mutating)* |
+| `library_dependencies` | Gradle dependencies injected from the library settings plus local libraries; component-driven ones are resolved at build time |
 
 ### Code generation
 
-Not yet implemented in this build (`CodeTools`).
+| Tool | Purpose |
+|------|---------|
+| `code_generate` | Run Sketchware's own Java/XML generators and write the generated sources |
+| `code_list_files` | List generated source files for a project |
+| `code_read_file` | Read a generated or project file (4 MiB cap) |
+| `code_write_file` | Write a file inside the project's source tree |
 
 ### Build
 
-Not yet implemented in this build (`BuildTools`). Builds are designed to be asynchronous:
-a start call returns immediately and the client polls status (planned tool names
-`build_start` / `build_status`; pending verification until the group lands).
+| Tool | Purpose |
+|------|---------|
+| `build_start` | Start a real `a.a.a.ProjectBuilder` build; returns a build id immediately |
+| `build_status` | Poll progress, log tail, success/failure and output path |
+| `build_cancel` | Cancel a running build |
+| `build_list` | List builds started in this server session |
+| `build_apk_path` | Resolve the APK path of the last successful build |
 
-Other agents are adding the missing groups; run `tools/list` against a running server to
-see the authoritative catalogue.
+Builds are asynchronous by design: a start call returns at once because a full
+`ProjectBuilder` run outlasts most MCP client timeouts.
+
+All ten groups are registered by `McpServerTools.create()`. Run `tools/list` against a
+running server to see the authoritative catalogue at runtime.
 
 ---
 
@@ -197,9 +236,9 @@ see the authoritative catalogue.
 
 ## Known limits
 
-- **Builds are asynchronous.** Build tools are not in this build yet; when they land, a
-  start call returns immediately and the client polls status (`build_start` /
-  `build_status`, pending verification).
+- **Builds are asynchronous.** `build_start` returns immediately with a build id and the
+  client polls `build_status`, because a full `ProjectBuilder` run takes longer than most
+  MCP client timeouts allow.
 - **No streaming.** Responses are a single JSON document; no SSE and no server-initiated
   messages.
 - **HTTP only.** There is no TLS; use LAN mode only on a trusted network.
@@ -224,3 +263,6 @@ The Android-free core (`McpRegistry`, `McpAuth`, `McpRateLimiter`, `JsonSchema`,
 Run them with `./gradlew :app:testDebugUnitTest` (needs the Android SDK for the app
 module). Classes that import `android.*` (`McpConfig`, `McpServerContext`,
 `McpServerController`, …) are intentionally not unit-tested on the JVM.
+
+What a passing CI run, the shipped APKs and the unit suite actually prove — and what
+still needs an on-device check — is recorded in [VERIFICATION.md](VERIFICATION.md).
