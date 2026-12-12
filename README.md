@@ -30,6 +30,22 @@ To build the app, you must use Gradle. It's highly recommended to use Android St
 > [!TIP]
 > You can also check the `mod` package, which contains the majority of contributors' changes.
 
+## MCP server (AI agents)
+
+This fork embeds a native MCP (Model Context Protocol) server inside the app, so an AI
+coding agent on the same device — or on your LAN with a token — can drive Sketchware
+Pro directly: projects, screens, layouts, events and blocks, components, libraries,
+permissions, code generation, and real `ProjectBuilder` APK builds.
+
+- Enable it in **Settings → MCP Server** (status, address, token, clients, logs, tool
+  availability, permissions).
+- Endpoint: `POST http://127.0.0.1:8765/mcp`, JSON-RPC 2.0, stateless, token required
+  whenever the bind is not loopback.
+- Docs: [docs/mcp/README.md](docs/mcp/README.md) (protocol, 40 tools, resources,
+  prompts), [docs/mcp/CLIENTS.md](docs/mcp/CLIENTS.md) (OpenCode, Claude Code, Codex,
+  Hermes), [docs/mcp/VERIFICATION.md](docs/mcp/VERIFICATION.md) (what is proven and what
+  still needs an on-device check).
+
 ## Contributing
 
 If you'd like to contribute to Sketchware Pro, follow these steps:
