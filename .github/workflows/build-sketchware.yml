@@ -28,8 +28,44 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # The hosted ubuntu-latest image ships an Android SDK with the licenses
+      # already accepted, which is what the repository's existing android.yml
+      # relies on. Do not use android-actions/setup-android here: its default
+      # "tools" package no longer exists in the SDK repository and the action
+      # fails before Gradle even runs.
+      - name: Locate Android SDK
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            SDK=/usr/local/lib/android/sdk
+          fi
+          if [ ! -d "$SDK" ]; then
+            echo "No Android SDK found on this runner" >&2
+            exit 1
+          fi
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "Android SDK: $SDK"
+          ls "$SDK/platforms" 2>/dev/null || true
+
+      # compileSdk is 36. Install it only when the image does not ship it; a
+      # failure here is not fatal because the Android Gradle Plugin downloads
+      # missing platforms itself when the licenses are accepted.
+      - name: Ensure Android platform 36
+        run: |
+          SDK="$ANDROID_SDK_ROOT"
+          if [ -d "$SDK/platforms/android-36" ]; then
+            echo "platforms;android-36 already installed"
+            exit 0
+          fi
+          BIN="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$BIN" ]; then
+            echo "sdkmanager not found; relying on the Android Gradle Plugin" >&2
+            exit 0
+          fi
+          yes | "$BIN" --licenses > /dev/null 2>&1 || true
+          "$BIN" "platforms;android-36" "platform-tools" > /dev/null 2>&1 || \
+            echo "sdkmanager could not install platform 36; the Android Gradle Plugin will try"
 
       - name: Write local.properties
         run: |
