@@ -4,16 +4,22 @@ This file records **what was actually checked** for the native in-app MCP server
 the evidence for each claim, and — just as important — what was **not** checked. Nothing
 below is inferred from reading code alone unless it says so.
 
-Branch: `native-mcp` · Built commit: `92bff97` · Date: 2026-12-12
+Branch: `native-mcp` · Verified commits: `92bff97` (first green build), `9658c45`
+(head at the time of writing) · Date: 2026-12-12
 
 ## 1. Android CI build (executed)
 
 Workflow `.github/workflows/build-sketchware.yml`, run
-[48996891043](https://github.com/Varda144/Sketchware-Pro/actions/runs/48996891043),
-conclusion **success**.
+[48996891043](https://github.com/Varda144/Sketchware-Pro/actions/runs/48996891043)
+on `92bff97`, conclusion **success**. The same workflow passed again on the later
+documentation and CI commits: run
+[48999463863](https://github.com/Varda144/Sketchware-Pro/actions/runs/48999463863)
+(`74f80b9`) and run
+[49002534071](https://github.com/Varda144/Sketchware-Pro/actions/runs/49002534071)
+(`9658c45`).
 
 | # | Step | Result |
-|---|------|--------|
+||---|------|--------|
 | 1–9 | checkout, JDK 17, Gradle, locate preinstalled SDK, ensure platform 36, `local.properties`, `google-services.json`, wrapper `chmod` | success |
 | 10 | Validate Gradle configuration | success |
 | 11 | Assemble debug APK | success |
@@ -23,12 +29,24 @@ conclusion **success**.
 | 15 | Upload unit test report | success |
 | 16 | Upload build diagnostics on failure | skipped (only runs on failure) |
 
+The pre-existing `Android CI` (`android.yml`) had been red on this repo for unrelated
+reasons. Two defects were fixed so it builds too: it invoked the runner's system
+`gradle` instead of `./gradlew` (newer Gradle removed the internal APIs AGP 8.12
+needs), and it never provided `google-services.json` when the
+`GOOGLE_SERVICES_JSON` secret is absent. Its run
+[49002534085](https://github.com/Varda144/Sketchware-Pro/actions/runs/49002534085)
+is now **success** as well.
+
 ### Artifacts
 
 | Artifact | Size | Contains |
 |----------|------|----------|
 | `sketchware-pro-apks` | 265,923,434 B | `app-debug.apk` 143,592,378 B, `app-release.apk` 129,271,941 B |
 | `unit-test-report` | 16,639 B | JUnit HTML report |
+
+The mirror repository `Varda144/Sketchware-Pro-MCP` builds the same tree on its own:
+run [49002715001](https://github.com/Varda144/Sketchware-Pro-MCP/actions/runs/49002715001)
+produced `sketchware-pro-apks` (265,923,991 B) and `unit-test-report` (16,587 B).
 
 ### APK content inspection (local, on the downloaded artifacts)
 
